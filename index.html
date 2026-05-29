@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Practice — Hakan</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#1a56db;--primary-dark:#1e429f;--success:#0e9f6e;
+  --danger:#e02424;--warning:#d97706;--bg:#f3f4f6;--card:#fff;
+  --text:#111827;--muted:#6b7280;--border:#e5e7eb;
+  --radius:12px;--shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06)
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{background:var(--primary-dark);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+header h1{font-size:1.1rem;font-weight:700}
+.streak{background:rgba(255,255,255,.15);padding:4px 12px;border-radius:20px;font-size:.82rem}
+nav{background:#fff;border-bottom:1px solid var(--border);display:flex;overflow-x:auto;padding:0 12px}
+nav button{padding:13px 16px;border:none;background:none;cursor:pointer;font-size:.88rem;font-weight:500;color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent;transition:.2s}
+nav button.active{color:var(--primary);border-bottom-color:var(--primary)}
+nav button:hover:not(.active){color:var(--text);background:#f9fafb}
+main{max-width:860px;margin:0 auto;padding:20px 14px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:16px;border:1px solid var(--border)}
+.card h2{font-size:1rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.score-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+@media(min-width:560px){.score-grid{grid-template-columns:repeat(4,1fr)}}
+.sc{background:#fff;border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow);border:1px solid var(--border);position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.sc.crit::before{background:#e02424}.sc.warn::before{background:#d97706}
+.sc.good::before{background:#0e9f6e}.sc.great::before{background:#1a56db}
+.sc .sn{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.sc .sv{font-size:1.9rem;font-weight:800;line-height:1}
+.sc.crit .sv{color:#e02424}.sc.warn .sv{color:#d97706}.sc.good .sv{color:#0e9f6e}.sc.great .sv{color:#1a56db}
+.sc .sl{font-size:.78rem;color:var(--muted);margin-top:4px}
+.pbar{width:100%;height:6px;background:var(--border);border-radius:3px;margin-top:10px;overflow:hidden}
+.pfill{height:100%;border-radius:3px}
+.btn{padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-size:.88rem;font-weight:600;transition:.2s;display:inline-flex;align-items:center;gap:5px}
+.btn-p{background:var(--primary);color:#fff}.btn-p:hover{background:var(--primary-dark)}
+.btn-s{background:var(--bg);color:var(--text);border:1px solid var(--border)}.btn-s:hover{background:var(--border)}
+.btn-d{background:var(--danger);color:#fff}.btn-g{background:var(--success);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-lg{padding:12px 24px;font-size:.95rem}
+.timer{font-size:2.6rem;font-weight:800;text-align:center;font-family:monospace;color:var(--primary);padding:14px 0}
+.timer.urgent{color:var(--danger)}
+.prompt-box{background:linear-gradient(135deg,#1e429f,#1a56db);color:#fff;border-radius:10px;padding:20px;margin:12px 0;font-size:1.05rem;line-height:1.6}
+.prompt-box .pl{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;opacity:.7;margin-bottom:6px}
+.tbox{min-height:90px;background:var(--bg);border:2px solid var(--border);border-radius:8px;padding:14px;font-size:.93rem;line-height:1.6}
+.tbox.on{border-color:var(--primary);background:#eff6ff}
+.tbox.done{border-color:var(--success);background:#f0fdf4}
+.rec-ind{display:inline-flex;align-items:center;gap:7px;background:#fee2e2;color:var(--danger);padding:5px 12px;border-radius:20px;font-size:.82rem;font-weight:600}
+.rec-dot{width:7px;height:7px;background:var(--danger);border-radius:50%;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.ex-ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.shadow-s{font-size:1.15rem;line-height:1.7;padding:18px;background:#eff6ff;border-left:4px solid var(--primary);border-radius:0 8px 8px 0;margin:14px 0;font-style:italic}
+.rtext{font-size:.97rem;line-height:1.85;padding:14px 0;border-bottom:1px solid var(--border);margin-bottom:14px}
+.qopt{display:block;width:100%;text-align:left;padding:10px 14px;margin:6px 0;border:2px solid var(--border);border-radius:8px;cursor:pointer;background:#fff;font-size:.92rem;transition:.2s}
+.qopt:hover:not(:disabled){border-color:var(--primary);background:#eff6ff}
+.qopt.correct{border-color:var(--success);background:#f0fdf4;color:#065f46}
+.qopt.wrong{border-color:var(--danger);background:#fff5f5;color:#9b1c1c}
+.warea{width:100%;min-height:180px;padding:14px;border:2px solid var(--border);border-radius:8px;font-size:.97rem;line-height:1.65;font-family:inherit;resize:vertical;transition:.2s}
+.warea:focus{outline:none;border-color:var(--primary)}
+.wstats{display:flex;gap:18px;padding:10px 0;font-size:.82rem;color:var(--muted);flex-wrap:wrap}
+.wstats .sn{font-weight:700;color:var(--text);font-size:.97rem}
+.tdisp{font-size:1rem;line-height:1.85;padding:14px;background:#f8fafc;border-radius:8px;border:1px solid var(--border);min-height:60px;margin-bottom:10px;word-break:break-word}
+.tdisp .tc{color:var(--success)}.tdisp .te{background:#fee2e2;color:var(--danger)}
+.tdisp .cur{display:inline-block;width:2px;height:1em;background:var(--primary);animation:blink 1s infinite;vertical-align:text-bottom}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.day-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border-radius:8px;border:1px solid var(--border);margin-bottom:8px}
+.day-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.day-text{flex:1}.day-text strong{display:block;font-size:.88rem}.day-text small{color:var(--muted);font-size:.78rem}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.75rem;transition:.2s}
+.chk.done{background:var(--success);border-color:var(--success);color:#fff}
+.done-item{opacity:.55}
+.done-item .day-text strong{text-decoration:line-through}
+.tag{display:inline-block;padding:2px 9px;border-radius:10px;font-size:.72rem;font-weight:600}
+.tag-r{background:#fee2e2;color:#c53030}.tag-o{background:#fff7ed;color:#c2410c}
+.tag-g{background:#f0fdf4;color:#065f46}.tag-b{background:#eff6ff;color:#1e40af}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-hd h2{font-size:1.25rem;font-weight:700}
+.ex-tabs{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap}
+.info-box{padding:12px 14px;border-radius:8px;border-left:4px solid;margin-bottom:10px}
+.info-r{background:#fff5f5;border-color:#e02424}.info-o{background:#fff7ed;border-color:#d97706}.info-g{background:#f0fdf4;border-color:#0e9f6e}
+.info-box p{font-size:.85rem;color:var(--muted);margin-top:4px}
+.step-dots{display:flex;gap:5px;margin-bottom:12px}
+.step-dot{width:10px;height:10px;border-radius:50%;background:var(--border);transition:.3s}
+.step-dot.active{background:var(--primary)}
+select{padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:.88rem;background:#fff}
+input[type=range]{flex:1;accent-color:var(--primary)}
+.fb-ok{padding:14px;background:#f0fdf4;border-radius:8px;border:1px solid #a7f3d0}
+.fb-warn{padding:14px;background:#fff7ed;border-radius:8px;border:1px solid #fed7aa}
+.fb-err{padding:14px;background:#fff5f5;border-radius:8px;border:1px solid #fca5a5}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎯 English Practice — Hakan</h1>
+  <div class="streak" id="streakEl">🔥 0 days</div>
+</header>
+
+<nav>
+  <button class="active" onclick="showPage('dashboard',this)">📊 Dashboard</button>
+  <button onclick="showPage('speaking',this)">🎤 Speaking</button>
+  <button onclick="showPage('reading',this)">📖 Reading</button>
+  <button onclick="showPage('writing',this)">✍️ Writing</button>
+  <button onclick="showPage('listening',this)">👂 Listening</button>
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="sec-hd"><h2>Your Pearson Scores</h2><span style="font-size:.8rem;color:var(--muted)">April 12, 2026</span></div>
+  <div class="score-grid">
+    <div class="sc crit"><div class="sn">Speaking</div><div class="sv">42</div><div class="sl">A2+ · Critical</div><div class="pbar"><div class="pfill" style="width:52%;background:#e02424"></div></div></div>
+    <div class="sc warn"><div class="sn">Reading</div><div class="sv">55</div><div class="sl">B1+ · Improve</div><div class="pbar"><div class="pfill" style="width:69%;background:#d97706"></div></div></div>
+    <div class="sc good"><div class="sn">Listening</div><div class="sv">65</div><div class="sl">B2+ · Good</div><div class="pbar"><div class="pfill" style="width:81%;background:#0e9f6e"></div></div></div>
+    <div class="sc great"><div class="sn">Writing</div><div class="sv">69</div><div class="sl">C1 · Strong</div><div class="pbar"><div class="pfill" style="width:86%;background:#1a56db"></div></div></div>
+  </div>
+  <div class="card">
+    <h2>📅 Today's Practice Plan</h2>
+    <div id="planList"></div>
+  </div>
+  <div class="card">
+    <h2>⚡ Key Focus Areas</h2>
+    <div class="info-box info-r"><strong>🎤 Speaking — A2+ (42/80) CRITICAL</strong><p>Irregular phrasing, rhythm and consonant/vowel mispronunciation. Needs daily practice — biggest gap from Writing (69).</p></div>
+    <div class="info-box info-o"><strong>📖 Reading — B1+ (55/80)</strong><p>Difficulty with complex texts. Practise scanning and editorial articles to reach B2.</p></div>
+    <div class="info-box info-g"><strong>⌨️ Typing Accuracy — 84% (Target: 90%+)</strong><p>Current: 39 WPM / 84%. Pearson requires 90%+ for a valid Writing score.</p></div>
+  </div>
+</div>
+
+<!-- SPEAKING -->
+<div class="page" id="page-speaking">
+  <div class="sec-hd"><h2>🎤 Speaking</h2><span class="tag tag-r">A2+ → B2 Target</span></div>
+  <div class="ex-tabs">
+    <button class="btn btn-p" onclick="selSpk('prompt',this)">💬 Timed Speaking</button>
+    <button class="btn btn-s" onclick="selSpk('shadow',this)">🔊 Shadowing</button>
+    <button class="btn btn-s" onclick="selSpk('story',this)">📖 Story Builder</button>
+  </div>
+
+  <!-- Timed Speaking -->
+  <div id="spk-prompt">
+    <div class="card">
+      <h2>💬 Timed Speaking — 2 Minutes</h2>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:12px">Read the prompt, speak for 2 minutes. Your speech is transcribed live (Chrome required).</p>
+      <div class="prompt-box"><div class="pl">Topic</div><div id="spkPromptTxt">Press "New Prompt" to begin</div></div>
+      <div class="timer" id="spkTimer">2:00</div>
+      <div style="text-align:center;min-height:28px;margin-bottom:10px" id="spkStatus"></div>
+      <div class="tbox" id="spkTranscript">Your words will appear here in real time...</div>
+      <div class="ex-ctrl">
+        <button class="btn btn-s" onclick="newSpkPrompt()">🔄 New Prompt</button>
+        <button class="btn btn-p btn-lg" id="spkStartBtn" onclick="startSpeak()">🎤 Start Speaking</button>
+        <button class="btn btn-d" id="spkStopBtn" onclick="stopSpeak()" disabled>⏹ Stop</button>
+      </div>
+      <div id="spkResult" style="display:none;margin-top:14px" class="fb-ok">
+        <strong style="color:#065f46">✅ Done! Review your transcript above.</strong>
+        <p style="font-size:.88rem;color:#374151;margin-top:6px">Check: past tense used correctly? Phrasing natural? Try again with a new prompt.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shadowing -->
+  <div id="spk-shadow" style="display:none">
+    <div class="card">
+      <h2>🔊 Shadowing Practice</h2>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:12px">Listen to the sentence, then repeat it. Match the rhythm and stress of the speaker.</p>
+      <div class="shadow-s" id="shadowTxt">Press "Next" to load a sentence</div>
+      <div style="display:flex;align-items:center;gap:8px;margin:10px 0">
+        <span style="font-size:.82rem;color:var(--muted)">Speed:</span>
+        <input type="range" id="shadowRate" min="0.6" max="1.2" step="0.1" value="0.8" oninput="document.getElementById('shadowRateLabel').textContent=this.value+'x'">
+        <span id="shadowRateLabel" style="font-size:.82rem;font-weight:700;color:var(--primary);min-width:32px">0.8x</span>
+      </div>
+      <div style="padding:12px;background:var(--bg);border-radius:8px;font-size:.88rem;border:1px solid var(--border)" id="shadowTip">Load a sentence to see pronunciation tips</div>
+      <div class="ex-ctrl">
+        <button class="btn btn-s" onclick="nextShadow()">⏭ Next</button>
+        <button class="btn btn-p" onclick="playShadow()">▶️ Listen</button>
+        <button class="btn btn-g" id="shadowRepBtn" onclick="recordShadow(this)">🎤 Repeat</button>
+      </div>
+      <div id="shadowFb" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- Story Builder -->
+  <div id="spk-story" style="display:none">
+    <div class="card">
+      <h2>📖 Story Builder — Past Tense</h2>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:12px">Follow the prompts to build a story step by step using past tense. Speak each part aloud.</p>
+      <div class="step-dots" id="storyDots"></div>
+      <div class="prompt-box"><div class="pl">Step <span id="storyStepN">—</span></div><div id="storyPromptTxt">Press Start to begin</div></div>
+      <div style="font-size:.88rem;color:var(--muted);margin:8px 0"><strong>Hint:</strong> <span id="storyHint">—</span></div>
+      <div class="ex-ctrl">
+        <button class="btn btn-p btn-lg" id="storyStartBtn" onclick="startStory()">▶️ Start Story</button>
+        <button class="btn btn-s" id="storyNextBtn" style="display:none" onclick="nextStoryStep()">Next Step →</button>
+        <button class="btn btn-s" id="storyNewBtn" style="display:none" onclick="resetStory()">🔄 New Story</button>
+      </div>
+      <div id="storyDone" style="display:none;margin-top:14px" class="fb-ok">
+        <strong style="color:#065f46">🎉 Story complete!</strong>
+        <p style="font-size:.88rem;color:#374151;margin-top:4px">Now try telling the whole story from memory without stopping.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- READING -->
+<div class="page" id="page-reading">
+  <div class="sec-hd"><h2>📖 Reading</h2><span class="tag tag-o">B1+ → B2 Target</span></div>
+  <div class="ex-tabs">
+    <button class="btn btn-p" onclick="selRead('scan',this)">⚡ Speed Scan</button>
+    <button class="btn btn-s" onclick="selRead('comp',this)">🧠 Comprehension</button>
+  </div>
+
+  <!-- Speed Scan -->
+  <div id="read-scan">
+    <div class="card">
+      <h2>⚡ Speed Scanning</h2>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:12px">Read as fast as you can, then answer questions. Your reading speed is tracked.</p>
+      <div style="display:flex;gap:16px;font-size:.88rem;color:var(--muted);margin-bottom:10px">
+        <span>⏱ <strong id="scanTimerEl">—</strong></span>
+        <span id="scanWPMEl"></span>
+      </div>
+      <div class="rtext" id="scanTextEl"><em style="color:var(--muted)">Press "Load Article" to begin</em></div>
+      <div id="scanQsEl" style="display:none">
+        <h3 style="font-size:.95rem;font-weight:700;margin-bottom:10px">Questions</h3>
+        <div id="scanQList"></div>
+      </div>
+      <div class="ex-ctrl">
+        <button class="btn btn-p" id="scanLoadBtn" onclick="loadScanArt()">📄 Load Article</button>
+        <button class="btn btn-g" id="scanDoneBtn" style="display:none" onclick="finishScan()">✅ Done Reading</button>
+        <button class="btn btn-s" id="scanNextBtn" style="display:none" onclick="loadScanArt()">⏭ Next Article</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comprehension -->
+  <div id="read-comp" style="display:none">
+    <div class="card">
+      <h2>🧠 Deep Comprehension</h2>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:12px">Read carefully and answer all comprehension questions.</p>
+      <div class="rtext" id="compTextEl"><em style="color:var(--muted)">Press "Load Article" to begin</em></div>
+      <div id="compQsEl" style="display:none">
+        <h3 style="font-size:.95rem;font-weight:700;margin-bottom:10px">Questions</h3>
+        <div id="compQList"></div>
+      </div>
+      <div class="ex-ctrl">
+        <button class="btn btn-p" onclick="loadCompArt()">📄 Load Article</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WRITING -->
+<div class="page" id="page-writing">
+  <div class="sec-hd"><h2>✍️ Writing</h2><span class="tag tag-b">C1 — Maintain & Speed Up</span></div>
+  <div class="ex-tabs">
+    <button class="btn btn-p" onclick="selWrite('free',this)">✏️ Timed Writing</button>
+    <button class="btn btn-s" onclick="selWrite('type',this)">⌨️ Typing Speed</button>
+  </div>
+
+  <!-- Free Write -->
+  <div id="write-free">
+    <div class="card">
+      <h2>✏️ 10-Minute Timed Writing</h2>
+      <div class="prompt-box"><div class="pl">Prompt</div><div id="writePromptTxt">Press "New Prompt" to begin</div></div>
+      <div class="wstats">
+        <span>⏱ <span class="sn" id="writeTimerEl">10:00</span></span>
+        <span>📝 <span class="sn" id="writeWords">0</span> words</span>
+        <span>⚡ <span class="sn" id="writeWPM">0</span> WPM</span>
+      </div>
+      <textarea class="warea" id="writeArea" placeholder="Start writing here..." oninput="updateWriteStats()" disabled></textarea>
+      <div class="ex-ctrl">
+        <button class="btn btn-s" onclick="newWritePrompt()">🔄 New Prompt</button>
+        <button class="btn btn-p btn-lg" id="writeStartBtn" onclick="startWrite()">▶️ Start (10 min)</button>
+        <button class="btn btn-d" id="writeStopBtn" style="display:none" onclick="stopWrite()">⏹ Stop</button>
+      </div>
+      <div id="writeFb" style="display:none;margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- Typing Speed -->
+  <div id="write-type" style="display:none">
+    <div class="card">
+      <h2>⌨️ Typing Speed Test</h2>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:10px">Target: <strong>50+ WPM</strong> and <strong>90%+ accuracy</strong>. Baseline: 39 WPM / 84%.</p>
+      <div class="tdisp" id="typeDisp">Press Start to load text</div>
+      <textarea id="typeInput" rows="3" placeholder="Type here..." style="width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:8px;font-size:.97rem;font-family:inherit;resize:none;margin-bottom:10px" oninput="handleType()" disabled></textarea>
+      <div class="wstats">
+        <span>⏱ <span class="sn" id="typeTimerEl">1:00</span></span>
+        <span>⚡ <span class="sn" id="typeWPM">0</span> WPM</span>
+        <span>🎯 <span class="sn" id="typeAcc">100</span>%</span>
+        <span>✅ <span class="sn" id="typeCorrect">0</span> chars</span>
+      </div>
+      <div class="ex-ctrl">
+        <button class="btn btn-p" id="typeStartBtn" onclick="startType()">▶️ Start Test</button>
+        <button class="btn btn-s" id="typeNewBtn" style="display:none" onclick="resetType()">🔄 New Text</button>
+      </div>
+      <div id="typeFb" style="display:none;margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LISTENING -->
+<div class="page" id="page-listening">
+  <div class="sec-hd"><h2>👂 Listening</h2><span class="tag tag-g">B2+ → C1 Target</span></div>
+
+  <div class="card">
+    <h2>🔊 Listen &amp; Comprehend</h2>
+    <p style="font-size:.88rem;color:var(--muted);margin-bottom:12px">The passage is read aloud by TTS. Listen, then answer without looking at the text.</p>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <label style="font-size:.88rem;color:var(--muted)">Speed:</label>
+      <select id="listenSpeedSel">
+        <option value="0.7">Slow (0.7×)</option>
+        <option value="0.85" selected>Normal (0.85×)</option>
+        <option value="1.0">Fast (1.0×)</option>
+        <option value="1.2">Very Fast (1.2×)</option>
+      </select>
+      <button class="btn btn-s" onclick="loadPassage()">⏭ New Passage</button>
+    </div>
+    <div id="listenTitle" style="font-weight:700;margin-bottom:8px">Press "New Passage" to begin</div>
+    <div id="listenTextEl" style="display:none;padding:14px;background:var(--bg);border-radius:8px;font-size:.95rem;line-height:1.75;border:1px solid var(--border)"></div>
+    <div class="ex-ctrl" style="margin-bottom:12px">
+      <button class="btn btn-p" id="listenPlayBtn" onclick="playPassage()" disabled>▶️ Play</button>
+      <button class="btn btn-s" id="listenStopBtn" onclick="stopPassage()" disabled>⏹ Stop</button>
+      <button class="btn btn-g" id="listenQBtn" style="display:none" onclick="showListenQs()">📝 Answer</button>
+    </div>
+    <div id="listenQsEl" style="display:none">
+      <h3 style="font-size:.95rem;font-weight:700;margin-bottom:10px">Questions — answer from memory!</h3>
+      <div id="listenQList"></div>
+      <button class="btn btn-p" style="margin-top:12px" onclick="checkListenQs()">Submit Answers</button>
+    </div>
+    <div id="listenScore" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <h2>📝 Dictation</h2>
+    <p style="font-size:.88rem;color:var(--muted);margin-bottom:12px">Listen and type exactly what you hear. Tests both listening accuracy and spelling.</p>
+    <div id="dictDisplay" style="padding:12px;background:var(--bg);border-radius:8px;border:1px solid var(--border);font-size:.93rem;color:var(--muted);margin-bottom:10px">Press Play to hear the sentence</div>
+    <input type="text" id="dictInput" placeholder="Type what you heard..." style="width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:8px;font-size:.97rem;font-family:inherit;margin-bottom:10px">
+    <div class="ex-ctrl">
+      <button class="btn btn-p" onclick="playDict()">▶️ Play</button>
+      <button class="btn btn-s" onclick="playDict(0.7)">🐌 Slow</button>
+      <button class="btn btn-s" onclick="newDict()">⏭ New</button>
+      <button class="btn btn-g" onclick="checkDict()">✅ Check</button>
+    </div>
+    <div id="dictFb" style="margin-top:10px"></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const SPEAK_PROMPTS = [
+  "Describe your morning routine in detail. What do you do first? Do you enjoy mornings or prefer evenings?",
+  "Tell me about the last time something unexpected happened to you. How did you react? What did you do?",
+  "Describe the process of making your favourite meal from start to finish.",
+  "Talk about a time you had to solve a difficult problem. What steps did you take and what happened?",
+  "Describe a place you visited recently. What was interesting about it? Would you go back?",
+  "Tell me about someone who influenced your life. Why were they important to you?",
+  "Describe a typical workday. What tasks do you do? What challenges do you face?",
+  "Talk about the last film or TV show you watched. What was it about? Did you enjoy it?",
+  "Describe a skill you have learned. How did you learn it and why is it useful?",
+  "Tell me about a time you helped someone. What did you do and how did it make you feel?",
+  "Describe your neighbourhood. What do you like and dislike about living there?",
+  "Talk about a goal you have for the next year. Why is it important? How will you achieve it?",
+];
+
+const SHADOW_SENTENCES = [
+  { t: "I went to the supermarket yesterday and bought some fresh vegetables for dinner.", tip: "Stress: 'yésterday', 'frésh' — 'bought' = past of 'buy'. Try to link words: 'went_to'" },
+  { t: "The meeting was cancelled because the manager had an urgent appointment.", tip: "Stress: 'cáncelled', 'úrgent', 'appóintment' — note the -ment ending, no extra syllable" },
+  { t: "She didn't realise how difficult the project would be until she started working on it.", tip: "Rhythm: 'dĭdn't reálise' — link words smoothly. Stress on 'dífficult', 'próject'" },
+  { t: "I've been learning English for two years and I'm starting to feel more confident.", tip: "Use contractions naturally: 'I've', 'I'm'. Stress: 'léarning', 'cónfident'" },
+  { t: "Could you please explain the difference between these two options in more detail?", tip: "Rising intonation for polite requests. Stress: 'expláin', 'díff-er-ence'" },
+  { t: "The report clearly shows that sales have increased by fifteen percent this quarter.", tip: "Stress: 'cléarly', 'incréased', 'quárter' — 'fífteen' stresses the second syllable" },
+  { t: "Despite the rain, we decided to continue our walk along the seafront.", tip: "Stress: 'despíte', 'decíded', 'séafront' — link: 'along_the', 'contínue_our'" },
+  { t: "I was completely surprised when they offered me the job after just one interview.", tip: "Stress: 'compléte-ly', 'surprísed', 'óffered'. The 'when' clause has falling intonation" },
+  { t: "The government announced new measures to reduce carbon emissions by the end of the decade.", tip: "Stress: 'announced', 'méasures', 'émissions', 'décade' — long sentence, use natural pauses" },
+  { t: "If I had known about the problem earlier, I would have found a better solution.", tip: "Third conditional — stress: 'kNOWN', 'EArlier', 'BEtter'. Note weak forms: 'had', 'have'" },
+];
+
+const STORIES = [
+  { title:"A Surprise at Work", steps:[
+    {p:"Set the scene: Where were you and what were you doing?", h:"Use: 'I was at/in... I was working/doing...' (past continuous)"},
+    {p:"Something unexpected happened. What was it?", h:"Use: 'Suddenly...', 'All of a sudden...', 'I noticed that...' (past simple)"},
+    {p:"How did you react? What did you do first?", h:"Use: 'At first I...', 'I immediately...', 'I decided to...' (sequence words)"},
+    {p:"How did it end? What did you learn from this experience?", h:"Use: 'In the end...', 'Eventually...', 'Looking back, I...'"},
+  ]},
+  { title:"A Journey That Went Wrong", steps:[
+    {p:"You were travelling somewhere. Where were you going and how?", h:"Use: 'I was on my way to...', 'I was travelling by...'"},
+    {p:"Something went wrong. What happened?", h:"Use: 'Unfortunately...', 'To my surprise...', 'The problem was that...'"},
+    {p:"You tried to fix the problem. What did you do?", h:"Use: 'First I tried to...', 'Then I decided to...', 'I asked someone to...'"},
+    {p:"Did you get there? What would you do differently next time?", h:"Use: 'Eventually I...', 'If I had to do it again, I would...'"},
+  ]},
+  { title:"Learning Something New", steps:[
+    {p:"Think of a skill you learned. When and why did you start?", h:"Use: 'I started... because...', 'I decided to learn...'"},
+    {p:"Describe the process. What was difficult at first?", h:"Use: 'At the beginning...', 'I found it difficult to...', 'I kept making mistakes...'"},
+    {p:"How did you improve? What helped you the most?", h:"Use: 'What helped most was...', 'I practised by...', 'Over time I...'"},
+    {p:"How do you use this skill now? Are you glad you learned it?", h:"Use: 'Nowadays I...', 'I'm glad I...', 'It has helped me to...'"},
+  ]},
+];
+
+const ARTICLES = [
+  { title:"The Rise of Remote Work",
+    text:`Remote work has fundamentally transformed the modern workplace over the past few years. What began as a temporary response to global disruptions has evolved into a permanent feature of professional life for millions worldwide.
+
+Companies that initially resisted flexible arrangements discovered that productivity does not necessarily suffer when employees work from home. Many studies indicate that remote workers often complete tasks more efficiently, partly due to fewer interruptions and reduced commuting time.
+
+However, remote work is not without its challenges. Many professionals report feelings of isolation and difficulty separating work from personal life. The absence of spontaneous office conversations can also slow down collaboration and creative problem-solving.
+
+Organisations are now investing in technology and hybrid work models, combining the benefits of office and remote work. The future of work is likely to remain flexible, requiring both employers and employees to adapt continuously.`,
+    qs:[
+      {q:"What was remote work originally a response to?", os:["Technology upgrades","Global disruptions","Employee demands","Cost-cutting measures"], a:1},
+      {q:"Why are remote workers sometimes MORE productive?", os:["They work longer hours","They have better equipment","Fewer interruptions and no commuting","They are more motivated"], a:2},
+      {q:"What is one CHALLENGE of remote work?", os:["Higher costs","Feelings of isolation","Too many meetings","Poor internet"], a:1},
+      {q:"What are organisations now investing in?", os:["Fully remote setups","More office space","Hybrid work models","Four-day weeks"], a:2},
+    ]},
+  { title:"Artificial Intelligence in Healthcare",
+    text:`Artificial intelligence is rapidly reshaping healthcare, offering tools that can diagnose diseases with remarkable accuracy. Machine learning algorithms trained on millions of medical images can now detect certain cancers at stages that human doctors might miss.
+
+Beyond diagnostics, AI is being used to personalise treatment plans, predict patient deterioration in hospitals, and streamline administrative tasks that currently consume a significant portion of medical professionals' time.
+
+Critics raise concerns about data privacy, algorithmic bias, and the risk of over-reliance on automated systems. There are also questions about accountability when an AI system makes a mistake in a medical context.
+
+Regulatory frameworks are being developed globally to ensure that AI tools meet rigorous safety and ethical standards. The technology holds enormous promise, but its implementation must be guided by careful, evidence-based oversight.`,
+    qs:[
+      {q:"What can AI detect that humans might miss?", os:["Patient complaints","Medication side effects","Early-stage cancers","Billing errors"], a:2},
+      {q:"What is one OTHER use of AI in healthcare besides diagnostics?", os:["Building hospitals","Training students","Predicting patient deterioration","Writing prescriptions"], a:2},
+      {q:"What concern do critics raise?", os:["It is too expensive","Data privacy issues","It replaces too many jobs","It is too slow"], a:1},
+      {q:"What is being developed to manage AI in healthcare?", os:["More training data","Regulatory frameworks","International committees","Public voting systems"], a:1},
+    ]},
+  { title:"Urban Green Spaces and Mental Health",
+    text:`Growing evidence suggests that access to parks and green spaces in cities has a significant positive effect on residents' mental health. Studies across multiple countries found consistent links between time in nature and reductions in stress, anxiety, and depression.
+
+Urban planners and public health experts are increasingly collaborating to integrate green spaces into city designs, particularly in densely populated neighbourhoods with limited access to natural environments.
+
+The benefits extend beyond individual wellbeing. Green spaces encourage social interaction, physical activity, and community cohesion. A well-maintained park can become a focal point for neighbourhood life, bringing people together across social and cultural boundaries.
+
+Despite these benefits, funding for urban green spaces remains insufficient in many cities. Competing demands for land, particularly for housing, often mean that parks are reduced during development. Advocates argue that long-term healthcare savings justify greater investment.`,
+    qs:[
+      {q:"What effect does green space have on mental health?", os:["Increases productivity","Reduces stress and anxiety","Improves physical strength","Reduces noise"], a:1},
+      {q:"Who is increasingly working together on this issue?", os:["Doctors and teachers","Urban planners and health experts","Architects and engineers","Politicians and scientists"], a:1},
+      {q:"What social benefit do green spaces provide?", os:["Better air quality","More parking","Community cohesion","Lower crime rates"], a:2},
+      {q:"Why is green space funding insufficient?", os:["No public interest","No scientific evidence","Competition from housing","Councils disagree"], a:2},
+    ]},
+];
+
+const PASSAGES = [
+  { title:"The Psychology of Habit Formation",
+    text:`Habits are automatic behaviours triggered by specific situations. Scientists estimate that nearly forty percent of our daily actions are habits rather than deliberate decisions. Understanding how habits form and how they can be changed is a major area of psychological research.
+
+The habit loop has three stages: a cue, a routine, and a reward. The cue triggers the behaviour, the routine is the behaviour itself, and the reward reinforces it. Over time, this loop becomes deeply embedded in the brain's neural pathways.
+
+Researchers found that the most effective way to change a habit is to replace the routine while keeping the same cue and reward. For example, if someone eats chocolate when stressed, they might replace it with a short walk, keeping stress as the cue and relief as the reward.
+
+Building new habits requires consistency and patience. Contrary to popular belief, research suggests it takes anywhere from eighteen to two hundred and fifty-four days to form a new habit, depending on the behaviour and the individual.`,
+    qs:[
+      {q:"What percentage of daily actions are estimated to be habits?", os:["Twenty percent","Thirty percent","Forty percent","Fifty percent"], a:2},
+      {q:"What are the three stages of the habit loop?", os:["Plan, action, result","Cue, routine, reward","Trigger, response, outcome","Start, middle, end"], a:1},
+      {q:"How do researchers recommend changing a habit?", os:["Eliminate it completely","Ignore the cue","Replace the routine, keep cue and reward","Remove the reward"], a:2},
+      {q:"How long can it take to form a new habit?", os:["Exactly 21 days","7 to 30 days","18 to 254 days","Always one year"], a:2},
+    ]},
+  { title:"The Future of Electric Vehicles",
+    text:`Electric vehicles, once considered a niche product, are now central to a global shift away from fossil fuels. Major manufacturers have committed to producing only electric vehicles within the next decade, and governments are offering subsidies and building charging infrastructure to accelerate adoption.
+
+Key advantages include lower running costs, reduced emissions, and a quieter driving experience. Battery technology has improved dramatically, with modern vehicles capable of travelling over five hundred kilometres on a single charge.
+
+Significant challenges remain. Battery production requires mining lithium, cobalt, and other rare minerals, raising environmental and ethical concerns. Charging infrastructure is still insufficient in rural areas and developing countries.
+
+The transition is also reshaping labour markets. Electric vehicle production requires different skills than traditional manufacturing, meaning workers face both opportunities and challenges as the shift accelerates.`,
+    qs:[
+      {q:"What have major car manufacturers committed to?", os:["Only hybrid cars","Reducing car production","Only electric vehicles within a decade","Using only recycled materials"], a:2},
+      {q:"How far can modern EVs travel on a single charge?", os:["Over 200 km","Over 300 km","Over 400 km","Over 500 km"], a:3},
+      {q:"What environmental concern exists about battery production?", os:["Air pollution","Mining rare minerals","Excessive water usage","Radioactive waste"], a:1},
+      {q:"How does the EV transition affect labour markets?", os:["No change","Reduces all jobs","Different skills are needed","Workers earn more"], a:2},
+    ]},
+];
+
+const DICTS = [
+  "The conference was postponed because of unexpected technical problems.",
+  "She has been working on this project for over three months and is almost finished.",
+  "Despite the challenges, the team managed to complete the work ahead of schedule.",
+  "I was surprised to hear that they had decided to change the entire strategy.",
+  "The report suggests that consumer spending has increased significantly this year.",
+  "He forgot to mention the most important detail during his presentation.",
+  "We are planning to expand our operations into several new markets next year.",
+  "The study found a strong connection between regular exercise and improved mental health.",
+  "Could you please send me the updated version of the document by tomorrow morning?",
+  "After careful consideration, the committee approved the new environmental policy.",
+  "Many experts believe that technology will fundamentally transform education in the next decade.",
+  "She was relieved to discover that all her work had been automatically saved.",
+];
+
+const TYPE_TEXTS = [
+  "Remote work has transformed the modern workplace, offering flexibility while creating new challenges around collaboration and communication in teams.",
+  "Artificial intelligence is reshaping industries from healthcare to finance, requiring workers to develop new digital skills to remain competitive.",
+  "Studies consistently show that regular physical activity significantly improves both mental and physical health outcomes across all age groups.",
+  "The rapid expansion of electric vehicles is driving major changes in automotive manufacturing and energy infrastructure around the world.",
+  "Urban green spaces play a vital role in supporting community wellbeing, encouraging physical activity and social interaction among residents.",
+  "Effective communication requires not only clear language but also the ability to listen actively and respond thoughtfully to others.",
+  "Learning a new language takes consistent practice, patience, and a willingness to make mistakes and learn from them every day.",
+];
+
+const WRITE_PROMPTS = [
+  "Write about your dream job. Describe the role, your key responsibilities, and explain why you are qualified for it.",
+  "Choose a film or documentary you have watched recently. Summarise the story and discuss its main theme.",
+  "Describe a significant change you have made in your life. What motivated you, and what were the results?",
+  "Write a letter to a friend considering learning English. Give practical advice based on your own experience.",
+  "Discuss the advantages and disadvantages of social media for professional networking.",
+  "Describe a challenge facing your city or community. What solutions would you recommend?",
+  "Write about the impact of technology on daily life. Has it made things better or more complicated?",
+];
+
+const WEEK_PLAN = {
+  0:[{i:'🔁',t:'Weekly Review',d:'Review vocabulary & listen back to your recordings'},{i:'👂',t:'Free Listening',d:'Podcast or documentary — enjoyment focus, no pressure'}],
+  1:[{i:'🔊',t:'Shadowing Practice',d:'15 min — match native rhythm and stress'},{i:'🗣️',t:'Timed Speaking',d:'2 min prompt — describe an everyday activity'},{i:'📖',t:'Speed Reading',d:'Scan an article and answer questions'}],
+  2:[{i:'📖',t:'Reading Comprehension',d:'Editorial article with questions'},{i:'✍️',t:'Timed Writing',d:'10 min free write on today\'s prompt'},{i:'⌨️',t:'Typing Speed Test',d:'1 min test — target 50 WPM / 90% accuracy'}],
+  3:[{i:'📖',t:'Story Builder',d:'20 min — past tense storytelling exercise'},{i:'🔊',t:'Shadowing',d:'Complex sentences with rhythm focus'}],
+  4:[{i:'👂',t:'Listen & Comprehend',d:'Passage + comprehension questions'},{i:'📝',t:'Dictation',d:'Type what you hear — accuracy focus'},{i:'✍️',t:'Summary Writing',d:'Write a 5-sentence summary of what you heard'}],
+  5:[{i:'🎤',t:'Timed Speaking',d:'2 min on a new topic — record yourself'},{i:'📖',t:'Reading Sprint',d:'Complex article + scanning exercise'},{i:'✍️',t:'Letter Writing',d:'Write a job application paragraph'}],
+  6:[{i:'🤝',t:'Speaking Partner',d:'30 min Tandem / HelloTalk / italki practice'},{i:'🗣️',t:'Mirror Speaking',d:'5 min camera-on speaking — any topic'}],
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+const S = {
+  streak: +localStorage.getItem('streak')||0,
+  lastDay: localStorage.getItem('lastDay')||'',
+  spkTimeLeft:120, spkInterval:null, spkRec:null,
+  wrtTimeLeft:600, wrtInterval:null, wrtStart:null,
+  typTimeLeft:60, typInterval:null, typStart:null, typActive:false,
+  scanInterval:null, scanStart:null,
+  shadowIdx:-1, storyIdx:-1, curStory:null, storyStep:0,
+  scanArtIdx:-1, compArtIdx:-1,
+  passageIdx:-1, dictIdx:-1,
+  typeTextFull:'', typeInput:'',
+  writePromptIdx:-1, spkPromptIdx:-1,
+};
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function rnd(arr,last){
+  if(arr.length===1) return 0;
+  let i; do{i=Math.floor(Math.random()*arr.length)}while(i===last); return i;
+}
+function fmt(s){return Math.floor(s/60)+':'+(s%60).toString().padStart(2,'0')}
+function speak(text,rate,cb){
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.rate=rate||0.85; u.lang='en-US';
+  const vs=speechSynthesis.getVoices();
+  const v=vs.find(x=>x.lang.startsWith('en-US')&&x.name.includes('Karen'))||
+            vs.find(x=>x.lang.startsWith('en'))||null;
+  if(v) u.voice=v;
+  if(cb) u.onend=cb;
+  speechSynthesis.speak(u);
+}
+function markPracticed(){
+  const today=new Date().toDateString();
+  if(S.lastDay===today) return;
+  const yesterday=new Date(Date.now()-86400000).toDateString();
+  S.streak = S.lastDay===yesterday ? S.streak+1 : 1;
+  S.lastDay=today;
+  localStorage.setItem('streak',S.streak);
+  localStorage.setItem('lastDay',today);
+  document.getElementById('streakEl').textContent=`🔥 ${S.streak} day${S.streak!==1?'s':''}`;
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function buildDash(){
+  document.getElementById('streakEl').textContent=`🔥 ${S.streak} day${S.streak!==1?'s':''}`;
+  const day=new Date().getDay();
+  const items=WEEK_PLAN[day]||WEEK_PLAN[1];
+  const saved=JSON.parse(localStorage.getItem('planDone')||'{}');
+  const today=new Date().toDateString();
+  if(saved.d!==today){saved.d=today;saved.done=[];}
+  const colors=['#eff6ff','#f0fdf4','#fff7ed','#fef3c7'];
+  document.getElementById('planList').innerHTML=items.map((it,i)=>`
+    <div class="day-item ${saved.done.includes(i)?'done-item':''}" id="pi${i}">
+      <div class="day-icon" style="background:${colors[i%4]}">${it.i}</div>
+      <div class="day-text"><strong>${it.t}</strong><small>${it.d}</small></div>
+      <div class="chk ${saved.done.includes(i)?'done':''}" onclick="togglePlan(${i})">✓</div>
+    </div>`).join('');
+}
+function togglePlan(i){
+  const saved=JSON.parse(localStorage.getItem('planDone')||'{}');
+  const today=new Date().toDateString();
+  if(saved.d!==today){saved.d=today;saved.done=[];}
+  const idx=saved.done.indexOf(i);
+  if(idx>-1) saved.done.splice(idx,1);
+  else{saved.done.push(i);markPracticed();}
+  localStorage.setItem('planDone',JSON.stringify(saved));
+  buildDash();
+}
+
+// ── SPEAKING ─────────────────────────────────────────────────────────────────
+function selSpk(ex,btn){
+  ['prompt','shadow','story'].forEach(x=>document.getElementById('spk-'+x).style.display=x===ex?'block':'none');
+  document.querySelectorAll('#page-speaking .ex-tabs .btn').forEach(b=>{b.classList.remove('btn-p');b.classList.add('btn-s');});
+  btn.classList.remove('btn-s');btn.classList.add('btn-p');
+  if(ex==='shadow'&&S.shadowIdx===-1) nextShadow();
+}
+function newSpkPrompt(){
+  S.spkPromptIdx=rnd(SPEAK_PROMPTS,S.spkPromptIdx);
+  document.getElementById('spkPromptTxt').textContent=SPEAK_PROMPTS[S.spkPromptIdx];
+  document.getElementById('spkResult').style.display='none';
+  document.getElementById('spkTranscript').textContent='Your words will appear here...';
+  document.getElementById('spkTranscript').className='tbox';
+  resetSpkTimer();
+}
+function resetSpkTimer(){
+  S.spkTimeLeft=120;
+  document.getElementById('spkTimer').textContent='2:00';
+  document.getElementById('spkTimer').className='timer';
+  document.getElementById('spkStartBtn').disabled=false;
+  document.getElementById('spkStopBtn').disabled=true;
+  document.getElementById('spkStatus').innerHTML='';
+  if(S.spkInterval) clearInterval(S.spkInterval);
+  if(S.spkRec){try{S.spkRec.stop();}catch(e){}}
+}
+function startSpeak(){
+  if(!SPEAK_PROMPTS[S.spkPromptIdx]) newSpkPrompt();
+  document.getElementById('spkStartBtn').disabled=true;
+  document.getElementById('spkStopBtn').disabled=false;
+  document.getElementById('spkTranscript').textContent='';
+  document.getElementById('spkTranscript').className='tbox on';
+  document.getElementById('spkStatus').innerHTML='<div class="rec-ind"><div class="rec-dot"></div>Recording...</div>';
+  S.spkTimeLeft=120;
+  S.spkInterval=setInterval(()=>{
+    S.spkTimeLeft--;
+    document.getElementById('spkTimer').textContent=fmt(S.spkTimeLeft);
+    if(S.spkTimeLeft<=20) document.getElementById('spkTimer').className='timer urgent';
+    if(S.spkTimeLeft<=0) stopSpeak();
+  },1000);
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){
+    const r=new SR(); S.spkRec=r;
+    r.continuous=true;r.interimResults=true;r.lang='en-US';
+    let final='';
+    r.onresult=e=>{
+      let interim='';
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        if(e.results[i].isFinal) final+=e.results[i][0].transcript+' ';
+        else interim+=e.results[i][0].transcript;
+      }
+      document.getElementById('spkTranscript').innerHTML=final+'<span style="color:#9ca3af">'+interim+'</span>';
+    };
+    r.onerror=ev=>{if(ev.error!=='no-speech') document.getElementById('spkStatus').innerHTML='<span style="color:var(--danger)">Mic error: '+ev.error+'. Allow microphone access in browser.</span>';};
+    try{r.start();}catch(e){}
+  } else {
+    document.getElementById('spkStatus').innerHTML='<span style="color:var(--warning)">⚠️ Speech recognition needs Chrome. Timer running — speak out loud!</span>';
+  }
+  markPracticed();
+}
+function stopSpeak(){
+  clearInterval(S.spkInterval);
+  if(S.spkRec){try{S.spkRec.stop();}catch(e){}}
+  document.getElementById('spkStartBtn').disabled=false;
+  document.getElementById('spkStopBtn').disabled=true;
+  document.getElementById('spkStatus').innerHTML='';
+  document.getElementById('spkTranscript').className='tbox done';
+  document.getElementById('spkResult').style.display='block';
+}
+function nextShadow(){
+  S.shadowIdx=(S.shadowIdx+1)%SHADOW_SENTENCES.length;
+  const s=SHADOW_SENTENCES[S.shadowIdx];
+  document.getElementById('shadowTxt').textContent=s.t;
+  document.getElementById('shadowTip').textContent=s.tip;
+  document.getElementById('shadowFb').innerHTML='';
+}
+function playShadow(){
+  const rate=parseFloat(document.getElementById('shadowRate').value);
+  speak(SHADOW_SENTENCES[S.shadowIdx].t,rate);
+}
+function recordShadow(btn){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('Speech recognition requires Chrome.');return;}
+  btn.textContent='⏹ Stop';
+  const r=new SR();r.lang='en-US';
+  r.onresult=e=>{
+    const heard=e.results[0][0].transcript;
+    const orig=SHADOW_SENTENCES[S.shadowIdx].t;
+    document.getElementById('shadowFb').innerHTML=`
+      <div style="font-size:.88rem;padding:10px;background:var(--bg);border-radius:8px;border:1px solid var(--border)">
+        <strong>You said:</strong> "${heard}"<br>
+        <strong>Original:</strong> "${orig}"<br>
+        <span style="color:var(--muted)">${SHADOW_SENTENCES[S.shadowIdx].tip}</span>
+      </div>`;
+    btn.textContent='🎤 Repeat';btn.onclick=function(){recordShadow(this);};
+  };
+  r.onerror=()=>{btn.textContent='🎤 Repeat';btn.onclick=function(){recordShadow(this);};};
+  r.onend=()=>{btn.textContent='🎤 Repeat';btn.onclick=function(){recordShadow(this);};};
+  btn.onclick=()=>{r.stop();};
+  r.start();
+}
+function startStory(){
+  S.storyIdx=Math.floor(Math.random()*STORIES.length);
+  S.curStory=STORIES[S.storyIdx];S.storyStep=0;
+  document.getElementById('storyStartBtn').style.display='none';
+  document.getElementById('storyNextBtn').style.display='inline-flex';
+  document.getElementById('storyDone').style.display='none';
+  updateStoryStep();
+}
+function updateStoryStep(){
+  const st=S.curStory.steps[S.storyStep];
+  document.getElementById('storyStepN').textContent=(S.storyStep+1)+' of '+S.curStory.steps.length;
+  document.getElementById('storyPromptTxt').textContent=st.p;
+  document.getElementById('storyHint').textContent=st.h;
+  const dots=S.curStory.steps.map((_,i)=>`<div class="step-dot ${i<=S.storyStep?'active':''}"></div>`).join('');
+  document.getElementById('storyDots').innerHTML=dots;
+}
+function nextStoryStep(){
+  S.storyStep++;
+  if(S.storyStep>=S.curStory.steps.length){
+    document.getElementById('storyNextBtn').style.display='none';
+    document.getElementById('storyNewBtn').style.display='inline-flex';
+    document.getElementById('storyDone').style.display='block';
+    speak("Excellent! Now try telling the full story from start to finish without stopping.",0.85);
+  } else updateStoryStep();
+}
+function resetStory(){
+  S.curStory=null;S.storyStep=0;
+  document.getElementById('storyStartBtn').style.display='inline-flex';
+  document.getElementById('storyNextBtn').style.display='none';
+  document.getElementById('storyNewBtn').style.display='none';
+  document.getElementById('storyDone').style.display='none';
+  document.getElementById('storyPromptTxt').textContent='Press Start to begin';
+  document.getElementById('storyHint').textContent='—';
+  document.getElementById('storyDots').innerHTML='';
+  document.getElementById('storyStepN').textContent='—';
+}
+
+// ── READING ───────────────────────────────────────────────────────────────────
+function selRead(ex,btn){
+  document.getElementById('read-scan').style.display=ex==='scan'?'block':'none';
+  document.getElementById('read-comp').style.display=ex==='comp'?'block':'none';
+  document.querySelectorAll('#page-reading .ex-tabs .btn').forEach(b=>{b.classList.remove('btn-p');b.classList.add('btn-s');});
+  btn.classList.remove('btn-s');btn.classList.add('btn-p');
+}
+function loadScanArt(){
+  S.scanArtIdx=rnd(ARTICLES,S.scanArtIdx);
+  const a=ARTICLES[S.scanArtIdx];
+  document.getElementById('scanTextEl').innerHTML='<strong>'+a.title+'</strong><br><br>'+a.text.replace(/\n\n/g,'<br><br>');
+  document.getElementById('scanQsEl').style.display='none';
+  document.getElementById('scanLoadBtn').style.display='none';
+  document.getElementById('scanDoneBtn').style.display='inline-flex';
+  document.getElementById('scanNextBtn').style.display='none';
+  document.getElementById('scanWPMEl').textContent='';
+  S.scanStart=Date.now();
+  if(S.scanInterval) clearInterval(S.scanInterval);
+  S.scanInterval=setInterval(()=>{
+    const e=Math.floor((Date.now()-S.scanStart)/1000);
+    document.getElementById('scanTimerEl').textContent=fmt(e);
+  },500);
+  markPracticed();
+}
+function finishScan(){
+  clearInterval(S.scanInterval);
+  const e=(Date.now()-S.scanStart)/1000/60;
+  const wc=ARTICLES[S.scanArtIdx].text.split(' ').length;
+  const wpm=Math.round(wc/e);
+  document.getElementById('scanWPMEl').textContent='~'+wpm+' WPM';
+  document.getElementById('scanDoneBtn').style.display='none';
+  document.getElementById('scanNextBtn').style.display='inline-flex';
+  const a=ARTICLES[S.scanArtIdx];
+  document.getElementById('scanQList').innerHTML=buildQHtml(a.qs,'sq');
+  document.getElementById('scanQsEl').style.display='block';
+}
+function loadCompArt(){
+  S.compArtIdx=rnd(ARTICLES,S.compArtIdx);
+  const a=ARTICLES[S.compArtIdx];
+  document.getElementById('compTextEl').innerHTML='<strong>'+a.title+'</strong><br><br>'+a.text.replace(/\n\n/g,'<br><br>');
+  document.getElementById('compQList').innerHTML=buildQHtml(a.qs,'cq');
+  document.getElementById('compQsEl').style.display='block';
+  markPracticed();
+}
+function buildQHtml(qs,prefix){
+  return qs.map((q,qi)=>`
+    <div style="margin-bottom:18px">
+      <div style="font-weight:600;margin-bottom:7px">${qi+1}. ${q.q}</div>
+      ${q.os.map((o,oi)=>`<button class="qopt" onclick="answerQ('${prefix}',${qi},${oi},${q.a})" data-qi="${prefix}${qi}" data-oi="${oi}">${o}</button>`).join('')}
+    </div>`).join('');
+}
+function answerQ(prefix,qi,oi,correct){
+  const btns=document.querySelectorAll('[data-qi="'+prefix+qi+'"]');
+  btns.forEach(b=>b.disabled=true);
+  btns[oi].classList.add(oi===correct?'correct':'wrong');
+  if(oi!==correct) btns[correct].classList.add('correct');
+}
+
+// ── WRITING ───────────────────────────────────────────────────────────────────
+function selWrite(ex,btn){
+  document.getElementById('write-free').style.display=ex==='free'?'block':'none';
+  document.getElementById('write-type').style.display=ex==='type'?'block':'none';
+  document.querySelectorAll('#page-writing .ex-tabs .btn').forEach(b=>{b.classList.remove('btn-p');b.classList.add('btn-s');});
+  btn.classList.remove('btn-s');btn.classList.add('btn-p');
+  if(ex==='type') resetType();
+}
+function newWritePrompt(){
+  S.writePromptIdx=rnd(WRITE_PROMPTS,S.writePromptIdx);
+  document.getElementById('writePromptTxt').textContent=WRITE_PROMPTS[S.writePromptIdx];
+}
+function startWrite(){
+  if(S.writePromptIdx<0) newWritePrompt();
+  const a=document.getElementById('writeArea');
+  a.value='';a.disabled=false;a.focus();
+  document.getElementById('writeStartBtn').style.display='none';
+  document.getElementById('writeStopBtn').style.display='inline-flex';
+  document.getElementById('writeFb').style.display='none';
+  S.wrtTimeLeft=600;S.wrtStart=Date.now();
+  S.wrtInterval=setInterval(()=>{
+    S.wrtTimeLeft--;
+    document.getElementById('writeTimerEl').textContent=fmt(S.wrtTimeLeft);
+    if(S.wrtTimeLeft<=0) stopWrite();
+  },1000);
+  markPracticed();
+}
+function updateWriteStats(){
+  const txt=document.getElementById('writeArea').value.trim();
+  const words=txt?txt.split(/\s+/).filter(w=>w).length:0;
+  document.getElementById('writeWords').textContent=words;
+  if(S.wrtStart){
+    const e=(Date.now()-S.wrtStart)/1000/60;
+    document.getElementById('writeWPM').textContent=e>0.05?Math.round(words/e):0;
+  }
+}
+function stopWrite(){
+  clearInterval(S.wrtInterval);
+  document.getElementById('writeArea').disabled=true;
+  document.getElementById('writeStartBtn').style.display='inline-flex';
+  document.getElementById('writeStopBtn').style.display='none';
+  const w=+document.getElementById('writeWords').textContent;
+  const wpm=+document.getElementById('writeWPM').textContent;
+  const fb=wpm>=50?'🎉 Excellent speed! Above 50 WPM target.':wpm>=39?'👍 Above baseline (39 WPM). Push to 50!':'📈 Keep practising — focus on fluency first.';
+  document.getElementById('writeFb').style.display='block';
+  document.getElementById('writeFb').innerHTML=`<div class="fb-ok"><strong style="color:#065f46">Session complete — ${w} words at ${wpm} WPM</strong><p style="font-size:.88rem;color:#374151;margin-top:6px">${fb} Review: grammar, varied vocabulary, sentence structure.</p></div>`;
+}
+// Typing test
+function resetType(){
+  const idx=Math.floor(Math.random()*TYPE_TEXTS.length);
+  S.typeTextFull=TYPE_TEXTS[idx];S.typeInput='';
+  renderTypeDisp();
+  const inp=document.getElementById('typeInput');
+  inp.value='';inp.disabled=true;
+  document.getElementById('typeStartBtn').style.display='inline-flex';
+  document.getElementById('typeNewBtn').style.display='none';
+  document.getElementById('typeFb').style.display='none';
+  document.getElementById('typeTimerEl').textContent='1:00';
+  document.getElementById('typeWPM').textContent='0';
+  document.getElementById('typeAcc').textContent='100';
+  document.getElementById('typeCorrect').textContent='0';
+  if(S.typInterval) clearInterval(S.typInterval);
+  S.typActive=false;
+}
+function renderTypeDisp(){
+  const full=S.typeTextFull;
+  const inp=S.typeInput;
+  let html='';
+  for(let i=0;i<full.length;i++){
+    if(i<inp.length){
+      html+=inp[i]===full[i]?`<span class="tc">${full[i]}</span>`:`<span class="te">${full[i]}</span>`;
+    } else if(i===inp.length){
+      html+=`<span class="cur"></span>${full[i]}`;
+    } else html+=full[i];
+  }
+  if(inp.length>=full.length) html+=`<span class="cur"></span>`;
+  document.getElementById('typeDisp').innerHTML=html;
+}
+function startType(){
+  resetType();
+  document.getElementById('typeInput').disabled=false;
+  document.getElementById('typeInput').focus();
+  document.getElementById('typeInput').value='';
+  document.getElementById('typeStartBtn').style.display='none';
+  S.typActive=true;S.typStart=Date.now();S.typTimeLeft=60;S.typeInput='';
+  S.typInterval=setInterval(()=>{
+    S.typTimeLeft--;
+    document.getElementById('typeTimerEl').textContent='0:'+S.typTimeLeft.toString().padStart(2,'0');
+    if(S.typTimeLeft<=0) endType();
+  },1000);
+  markPracticed();
+}
+function handleType(){
+  if(!S.typActive) return;
+  S.typeInput=document.getElementById('typeInput').value;
+  renderTypeDisp();
+  let correct=0,errors=0;
+  for(let i=0;i<S.typeInput.length;i++){
+    if(S.typeInput[i]===S.typeTextFull[i]) correct++;else errors++;
+  }
+  const e=(Date.now()-S.typStart)/1000/60;
+  const words=S.typeInput.trim().split(/\s+/).filter(w=>w).length;
+  const wpm=e>0?Math.round(words/e):0;
+  const acc=S.typeInput.length>0?Math.round((correct/S.typeInput.length)*100):100;
+  document.getElementById('typeWPM').textContent=wpm;
+  document.getElementById('typeAcc').textContent=acc;
+  document.getElementById('typeCorrect').textContent=correct;
+  if(S.typeInput.length>=S.typeTextFull.length) endType();
+}
+function endType(){
+  clearInterval(S.typInterval);S.typActive=false;
+  document.getElementById('typeInput').disabled=true;
+  document.getElementById('typeNewBtn').style.display='inline-flex';
+  const wpm=+document.getElementById('typeWPM').textContent;
+  const acc=+document.getElementById('typeAcc').textContent;
+  const s1=wpm>=50?'🎉 Speed target hit! (50+ WPM)':wpm>=39?`📈 ${wpm} WPM — above baseline. Push to 50!`:`📉 ${wpm} WPM — below baseline. Focus on accuracy.`;
+  const s2=acc>=90?'✅ Accuracy 90%+ — target hit!':`⚠️ Accuracy ${acc}% — slow down slightly to reach 90%.`;
+  document.getElementById('typeFb').style.display='block';
+  document.getElementById('typeFb').innerHTML=`<div class="${acc>=90&&wpm>=50?'fb-ok':wpm<39||acc<80?'fb-err':'fb-warn'}"><strong>${s1}</strong><br>${s2}</div>`;
+}
+
+// ── LISTENING ─────────────────────────────────────────────────────────────────
+function loadPassage(){
+  S.passageIdx=rnd(PASSAGES,S.passageIdx);
+  const p=PASSAGES[S.passageIdx];
+  document.getElementById('listenTitle').textContent=p.title;
+  document.getElementById('listenTextEl').style.display='none';
+  document.getElementById('listenTextEl').innerHTML=p.text.replace(/\n\n/g,'<br><br>');
+  document.getElementById('listenQsEl').style.display='none';
+  document.getElementById('listenScore').innerHTML='';
+  document.getElementById('listenQBtn').style.display='none';
+  document.getElementById('listenPlayBtn').disabled=false;
+  document.getElementById('listenStopBtn').disabled=true;
+}
+function playPassage(){
+  const p=PASSAGES[S.passageIdx];
+  const rate=parseFloat(document.getElementById('listenSpeedSel').value);
+  document.getElementById('listenStopBtn').disabled=false;
+  speak(p.text,rate,()=>{
+    document.getElementById('listenStopBtn').disabled=true;
+    document.getElementById('listenQBtn').style.display='inline-flex';
+  });
+  markPracticed();
+}
+function stopPassage(){
+  speechSynthesis.cancel();
+  document.getElementById('listenStopBtn').disabled=true;
+  document.getElementById('listenQBtn').style.display='inline-flex';
+}
+function showListenQs(){
+  const p=PASSAGES[S.passageIdx];
+  document.getElementById('listenQList').innerHTML=buildQHtml(p.qs,'lq');
+  document.getElementById('listenQsEl').style.display='block';
+}
+function checkListenQs(){
+  const p=PASSAGES[S.passageIdx];
+  let correct=0;
+  p.qs.forEach((q,qi)=>{
+    const btns=document.querySelectorAll('[data-qi="lq'+qi+'"]');
+    btns.forEach((b,oi)=>{b.disabled=true;if(oi===q.a) b.classList.add('correct');});
+    const chosen=Array.from(btns).find(b=>b.classList.contains('correct')||b.classList.contains('wrong'));
+    if(chosen&&Array.from(btns).indexOf(chosen)===q.a) correct++;
+    // Check properly
+  });
+  // Recount properly
+  correct=0;
+  p.qs.forEach((q,qi)=>{
+    const btns=Array.from(document.querySelectorAll('[data-qi="lq'+qi+'"]'));
+    if(btns[q.a]&&btns[q.a].classList.contains('correct')&&!btns[q.a].classList.contains('wrong')) correct++;
+  });
+  document.getElementById('listenTextEl').style.display='block';
+  const total=p.qs.length;
+  const pct=Math.round(correct/total*100);
+  document.getElementById('listenScore').innerHTML=`<div class="${pct>=75?'fb-ok':pct>=50?'fb-warn':'fb-err'}"><strong>${correct}/${total} correct (${pct}%)</strong><p style="font-size:.88rem;color:#374151;margin-top:5px">${pct===100?'Perfect! Excellent listening comprehension.':pct>=75?'Good work! Review the text for what you missed.':'Keep practising. Try slower speed and listen again.'}</p></div>`;
+}
+// Dictation
+function newDict(){
+  S.dictIdx=rnd(DICTS,S.dictIdx);
+  document.getElementById('dictDisplay').textContent='Press Play to hear the sentence';
+  document.getElementById('dictDisplay').style.color='var(--muted)';
+  document.getElementById('dictInput').value='';
+  document.getElementById('dictFb').innerHTML='';
+}
+function playDict(rate){
+  if(S.dictIdx<0) S.dictIdx=0;
+  speak(DICTS[S.dictIdx],rate||0.85);
+  markPracticed();
+}
+function checkDict(){
+  if(S.dictIdx<0){alert('Press Play first!');return;}
+  const orig=DICTS[S.dictIdx].toLowerCase().replace(/[.,!?]/g,'').trim();
+  const typed=document.getElementById('dictInput').value.toLowerCase().replace(/[.,!?]/g,'').trim();
+  const ow=orig.split(' '),tw=typed.split(' ');
+  let correct=0;
+  const html=ow.map((w,i)=>{
+    const ok=tw[i]===w;
+    if(ok)correct++;
+    return `<span style="background:${ok?'#a7f3d0':'#fca5a5'};padding:1px 4px;border-radius:3px;margin:1px">${w}</span>`;
+  }).join(' ');
+  const pct=Math.round(correct/ow.length*100);
+  document.getElementById('dictDisplay').innerHTML=html;
+  document.getElementById('dictDisplay').style.color='var(--text)';
+  document.getElementById('dictFb').innerHTML=`<div class="${pct>=90?'fb-ok':pct>=70?'fb-warn':'fb-err'}"><strong>${pct}% accuracy (${correct}/${ow.length} words)</strong>${pct>=90?' — ✅ Excellent!':pct>=70?' — 👍 Good. Try again for 90%.':' — 🔄 Listen again carefully, word by word.'}</div>`;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+speechSynthesis.onvoiceschanged=()=>{};
+buildDash();
+newSpkPrompt();
+newWritePrompt();
+newDict();
+resetType();
+</script>
+</body>
+</html>
