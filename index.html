@@ -651,7 +651,15 @@ function startSpeak(){
       }
       document.getElementById('spkTranscript').innerHTML=final+'<span style="color:#9ca3af">'+interim+'</span>';
     };
-    r.onerror=ev=>{if(ev.error!=='no-speech') document.getElementById('spkStatus').innerHTML='<span style="color:var(--danger)">Mic error: '+ev.error+'. Allow microphone access in browser.</span>';};
+    r.onerror=ev=>{
+      if(ev.error==='no-speech') return;
+      if(ev.error==='network'){
+        document.getElementById('spkStatus').innerHTML='<span style="color:var(--warning)">⚠️ Transcript unavailable (network) — timer is running, keep speaking out loud!</span>';
+        document.getElementById('spkTranscript').innerHTML='<em style="color:var(--muted)">Auto-transcript not available. Speak out loud, then write a quick self-assessment below:</em><br><br><textarea style="width:100%;margin-top:8px;padding:10px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:.93rem;resize:none" rows="4" placeholder="Write 2-3 sentences about what you said — were you fluent? Did you use past tense correctly?"></textarea>';
+      } else {
+        document.getElementById('spkStatus').innerHTML='<span style="color:var(--danger)">Mic error: '+ev.error+'. Allow microphone in browser settings.</span>';
+      }
+    };
     try{r.start();}catch(e){}
   } else {
     document.getElementById('spkStatus').innerHTML='<span style="color:var(--warning)">⚠️ Speech recognition needs Chrome. Timer running — speak out loud!</span>';
